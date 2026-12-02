@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Folio" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141417" media="(prefers-color-scheme: dark)" />
+  <title>Folio</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --card-secondary: #F5F5F8;
+      --seg-bg: rgba(118, 118, 128, 0.12);
+      --seg-active: #FFFFFF;
+      --text: #1C1C1E;
+      --subtext: #6E6E73;
+      --border: rgba(60, 60, 67, 0.14);
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --green: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --red: #FF3B30;
+      --glass: rgba(242, 242, 247, 0.88);
+      --sheet-glass: rgba(255, 255, 255, 0.97);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141417;
+        --card: #222226;
+        --card-secondary: #2C2C31;
+        --seg-bg: rgba(118, 118, 128, 0.24);
+        --seg-active: #3A3A40;
+        --text: #F5F5F7;
+        --subtext: #A1A1A6;
+        --border: rgba(235, 235, 245, 0.16);
+        --accent: #0A84FF;
+        --accent-soft: rgba(10, 132, 255, 0.20);
+        --green: #30D158;
+        --green-soft: rgba(48, 209, 88, 0.20);
+        --red: #FF453A;
+        --glass: rgba(20, 20, 23, 0.88);
+        --sheet-glass: rgba(34, 34, 38, 0.97);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    input, select, textarea, button { font-family: inherit; font-size: 16px; color: inherit; }
+    .app-shell {
+      max-width: 520px; margin: 0 auto; min-height: 100dvh;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+    }
+    .glass-header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--glass);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 0.5px solid var(--border);
+    }
+    .hero-card {
+      background: linear-gradient(145deg, #1C1C1E 0%, #2C2C34 100%);
+      color: #FFFFFF; border-radius: 22px; padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+      border: 0.5px solid rgba(255,255,255,0.12);
+    }
+    .hero-card.mode-mine {
+      background: linear-gradient(145deg, #0B2545 0%, #134074 100%);
+    }
+    .hero-card.mode-shared {
+      background: linear-gradient(145deg, #1F2421 0%, #293832 100%);
+    }
+    .segmented {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+      background: var(--seg-bg); padding: 3px; border-radius: 12px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--subtext);
+      font-size: 13px; font-weight: 700; padding: 8px 6px; border-radius: 9px;
+      cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--seg-active); color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+    }
+    .sub-seg {
+      display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none;
+    }
+    .sub-seg::-webkit-scrollbar { display: none; }
+    .sub-pill {
+      border: 0.5px solid var(--border); background: var(--card); color: var(--subtext);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .sub-pill.active {
+      background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 14px; padding: 13px 18px;
+      font-weight: 600; cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.88; }
+    .btn-primary { background: var(--accent); color: #FFF; width: 100%; }
+    .btn-secondary { background: var(--card-secondary); color: var(--text); border: 0.5px solid var(--border); }
+    .btn-danger { background: rgba(255, 59, 48, 0.14); color: var(--red); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 600; padding: 3.5px 8.5px; border-radius: 999px;
+    }
+    .payer-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700; padding: 3.5px 9.5px; border-radius: 999px;
+    }
+    .payer-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    }
+    .filter-bar { display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      white-space: nowrap; border: 0.5px solid var(--border);
+      background: var(--card); color: var(--subtext);
+      padding: 6.5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .filter-chip.active { background: var(--text); color: var(--card); border-color: var(--text); }
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--subtext); margin-bottom: 6px; }
+    .field-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 0.5px solid var(--border); background: var(--card-secondary); outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+    .ios-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0; border-bottom: 0.5px solid var(--border);
+    }
+    .ios-row:last-child { border-bottom: none; }
+    .switch { position: relative; display: inline-block; width: 50px; height: 30px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: rgba(120, 120, 128, 0.32); transition: .22s; border-radius: 30px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 26px; width: 26px; left: 2px; bottom: 2px;
+      background-color: white; transition: .22s; border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+    }
+    input:checked + .slider { background-color: var(--green); }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--glass);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-top: 0.5px solid var(--border);
+      padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 8px);
+    }
+    .tab-inner { max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .tab-item {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; color: var(--subtext); font-size: 10.5px; font-weight: 600;
+      cursor: pointer; padding: 2px 8px; white-space: nowrap;
+    }
+    .tab-item.active { color: var(--accent); }
+    .fab-record {
+      background: var(--accent); color: #FFF; border: none;
+      border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; gap: 4px; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.35); cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.5);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 520px; max-height: 92dvh;
+      background: var(--sheet-glass);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 18px calc(env(safe-area-inset-bottom, 0px) + 22px);
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px);
+      left: 50%; transform: translateX(-50%); z-index: 100;
+      background: #1C1C1E; color: #FFF; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28); max-width: 90vw; text-align: center;
+      border: 0.5px solid rgba(255,255,255,0.16);
+    }
+    .scan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .scan-btn {
+      background: var(--card-secondary); border: 0.5px solid var(--border);
+      border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+    }
+    .map-link {
+      display: inline-flex; align-items: center; gap: 3px;
+      color: var(--accent); text-decoration: none; font-size: 11.5px; font-weight: 600;
+      background: var(--accent-soft); padding: 3px 8px; border-radius: 999px;
+    }
+    .stack-bar {
+      display: flex; width: 100%; height: 10px; border-radius: 999px;
+      overflow: hidden; background: var(--card-secondary); gap: 1.5px;
+    }
+    .cat-row {
+      padding: 9px 6px; border-radius: 12px; cursor: pointer; transition: background 0.14s ease;
+    }
+    .cat-row:active, .cat-row.selected {
+      background: var(--card-secondary);
+    }
+    .payer-choice-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px;
+    }
+    .payer-choice-btn {
+      border: 1.5px solid var(--border); background: var(--card-secondary);
+      border-radius: 12px; padding: 10px 6px; font-size: 12.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .color-swatch-row {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;
+    }
+    .color-swatch {
+      width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid transparent;
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+    .color-swatch.selected {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-root"></div>
+  <div id="app">
+    <div class="app-shell" style="padding: 32px 18px;">
+      <div class="card" style="text-align:center; padding: 28px 20px;">
+        <div style="font-size:30px; font-weight:800; margin-bottom:8px;">Folio</div>
+        <div style="font-size:14px; color:var(--subtext); line-height:1.6;">
+          アプリを読み込んでいます…<br/><br/>
+          ※iPhoneの「ファイル」アプリ内のプレビュー画面ではJavaScriptが動かないため、GitHubへ <strong>index.html</strong> としてアップロードして開いてください。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        var ctx = c.getContext('2d');
+        if (!ctx || !ctx.roundRect) return;
+        var g = ctx.createLinearGradient(0, 0, 180, 180);
+        g.addColorStop(0, '#1C1C1E');
+        g.addColorStop(1, '#2C2C2E');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath(); ctx.roundRect(28, 34, 124, 24, 8); ctx.fill();
+        ctx.fillStyle = '#0A84FF';
+        ctx.beginPath(); ctx.roundRect(28, 66, 124, 24, 8); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.roundRect(28, 98, 124, 50, 12); ctx.fill();
+        ctx.fillStyle = '#1C1C1E';
+        ctx.font = '700 26px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText('Folio', 44, 132);
+        var link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.href = c.toDataURL('image/png');
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
+
+  <script type="module">
+    const memStore = {};
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch { return memStore[key] || null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch { memStore[key] = val; }
+    }
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch { delete memStore[key]; }
+    }
+
+    const STORAGE_CFG_KEY = "folio_firebase_config_v1";
+    const STORAGE_GEMINI_KEY = "folio_gemini_api_key_v1";
+    const STORAGE_MY_COLOR_KEY = "folio_my_color_v1";
+    const STORAGE_PARTNER_COLOR_KEY = "folio_partner_color_v1";
+    const STORAGE_VIEW_MODE_KEY = "folio_view_mode_v1";
+
+    const CATEGORIES = ["食費", "日用品", "交通費", "交際費", "趣味・娯楽", "医療・美容", "光熱・通信", "仕事・備品", "住居・家具", "その他"];
+    const CAT_ICONS = {
+      "食費": "🍽️", "日用品": "🧻", "交通費": "🚃", "交際費": "🥂", "趣味・娯楽": "🎬",
+      "医療・美容": "💊", "光熱・通信": "📱", "仕事・備品": "💼", "住居・家具": "🏠", "その他": "📦"
+    };
+    const CAT_COLORS = {
+      "食費": "#FF9500",
+      "日用品": "#34C759",
+      "交通費": "#007AFF",
+      "交際費": "#FF2D55",
+      "趣味・娯楽": "#AF52DE",
+      "医療・美容": "#00C7BE",
+      "光熱・通信": "#5856D6",
+      "仕事・備品": "#64748B",
+      "住居・家具": "#A2845E",
+      "その他": "#8E8E93"
+    };
+
+    const PAYER_PALETTE = {
+      blue:   { label: "ブルー",   hex: "#007AFF", soft: "rgba(0, 122, 255, 0.13)", border: "rgba(0, 122, 255, 0.30)" },
+      coral:  { label: "コーラル", hex: "#FF5A36", soft: "rgba(255, 90, 54, 0.14)", border: "rgba(255, 90, 54, 0.32)" },
+      rose:   { label: "ローズ",   hex: "#E11D48", soft: "rgba(225, 29, 72, 0.13)", border: "rgba(225, 29, 72, 0.30)" },
+      green:  { label: "グリーン", hex: "#10B981", soft: "rgba(16, 185, 129, 0.14)", border: "rgba(16, 185, 129, 0.32)" },
+      purple: { label: "パープル", hex: "#8B5CF6", soft: "rgba(139, 92, 246, 0.14)", border: "rgba(139, 92, 246, 0.32)" },
+      amber:  { label: "アンバー", hex: "#D97706", soft: "rgba(217, 119, 6, 0.14)", border: "rgba(217, 119, 6, 0.32)" }
+    };
+    const OTHER_PAYER_STYLE = { hex: "#64748B", soft: "rgba(100, 116, 139, 0.14)", border: "rgba(100, 116, 139, 0.30)" };
+
+    const modelCache = { key: "", list: null, fetchedAt: 0 };
+    const unavailableModels = new Set();
+
+    function loadSavedConfig() {
+      try {
+        const raw = safeGet(STORAGE_CFG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    const savedMode = safeGet(STORAGE_VIEW_MODE_KEY);
+    const state = {
+      firebaseConfig: loadSavedConfig(),
+      user: null,
+      authReady: false,
+      activeTab: "home", // 'home' | 'analytics' | 'settings'
+      viewMode: (savedMode === "mine" || savedMode === "shared" || savedMode === "all") ? savedMode : "all",
+      mineScope: "all_my_paid", // 'all_my_paid' (個人+共有の自己支払) | 'private_only' (🔒非共有のみ)
+      payerFilter: "all", // 'all' | 'me' | 'partner'
+      onlyBusiness: false,
+      categoryFilter: "",
+      showAllHomeCats: false,
+      setupMode: "owner",
+      selectedMonth: new Date().toISOString().slice(0, 7),
+      searchQuery: "",
+      myExpenses: [],
+      sharedWithMeExpenses: [],
+      myLink: null,
+      incomingLinks: [],
+      localGeminiKey: safeGet(STORAGE_GEMINI_KEY) || "",
+      myColorKey: safeGet(STORAGE_MY_COLOR_KEY) || "blue",
+      partnerColorKey: safeGet(STORAGE_PARTNER_COLOR_KEY) || "coral",
+      modalOpen: false,
+      editingExpense: null,
+      aiScanning: false,
+      aiScanNotice: "",
+      dismissStandaloneTip: false,
+      authError: ""
+    };
+
+    let fb = null;
+    let auth = null;
+    let db = null;
+    let unsubscribers = [];
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const root = document.getElementById("toast-root");
+      if (!root) return;
+      root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      setTimeout(() => { if (root.innerHTML.includes(esc(msg))) root.innerHTML = ""; }, 3200);
+    }
+
+    function isStandaloneMode() {
+      return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    }
+
+    function parseFirebaseConfigInput(text) {
+      const trimmed = text.trim();
+      if (trimmed.startsWith("FOLIO1:")) {
+        const jsonStr = atob(trimmed.slice(7));
+        return JSON.parse(jsonStr);
+      }
+      try {
+        return JSON.parse(trimmed);
+      } catch {
+        const keys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+        const result = {};
+        for (const k of keys) {
+          const m = trimmed.match(new RegExp(k + '\\s*:\\s*["\']([^"\']+)["\']'));
+          if (m) result[k] = m[1];
+        }
+        if (result.apiKey && result.projectId) return result;
+        throw new Error("設定コードを読み取れませんでした");
+      }
+    }
+
+    async function loadFirebaseModules() {
+      if (fb) return fb;
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+      ]);
+      fb = { ...appMod, ...authMod, ...fsMod };
+      return fb;
+    }
+
+    function getMyDisplayName() {
+      return state.user?.displayName || state.user?.email?.split("@")[0] || "自分";
+    }
+
+    function getEffectivePartnerEmail() {
+      if (state.myLink?.partnerEmail) return state.myLink.partnerEmail.toLowerCase();
+      if (state.incomingLinks.length > 0) return (state.incomingLinks[0].ownerEmail || "").toLowerCase();
+      return "";
+    }
+
+    function getPartnerDisplayName() {
+      if (state.myLink?.partnerNickname) return state.myLink.partnerNickname;
+      if (state.incomingLinks.length > 0 && state.incomingLinks[0].ownerName) {
+        return state.incomingLinks[0].ownerName;
+      }
+      for (const exp of state.sharedWithMeExpenses) {
+        if (exp.ownerUid !== state.user?.uid && exp.payer && exp.payer !== "自分") {
+          return exp.payer;
+        }
+      }
+      const pEmail = getEffectivePartnerEmail();
+      if (pEmail) return pEmail.split("@")[0];
+      return "パートナー";
+    }
+
+    function getPayerTheme(who) {
+      if (who === "me") return PAYER_PALETTE[state.myColorKey] || PAYER_PALETTE.blue;
+      if (who === "partner") return PAYER_PALETTE[state.partnerColorKey] || PAYER_PALETTE.coral;
+      return OTHER_PAYER_STYLE;
+    }
+
+    // 既存レコード・新規レコードの両方で「自分 / パートナー / その他」を正確に判定
+    function resolvePayerWho(item) {
+      if (!item || !state.user) return "other";
+      const myEmail = (state.user.email || "").toLowerCase();
+      const partnerEmail = getEffectivePartnerEmail();
+
+      if (item.payerEmail) {
+        const pe = String(item.payerEmail).toLowerCase();
+        if (pe === myEmail) return "me";
+        if (pe === "__other__") return "other";
+        if (pe === "__partner__") {
+          return item.ownerUid === state.user.uid ? "partner" : "me";
+        }
+        if (partnerEmail && pe === partnerEmail) return "partner";
+        if (pe.includes("@") && pe !== myEmail) return "partner";
+      }
+
+      const rawPayer = String(item.payer || "").trim();
+      const pLower = rawPayer.toLowerCase();
+      const myName = (state.user.displayName || "").trim().toLowerCase();
+      const myTokens = myName.split(/\s+/).filter(t => t.length >= 2);
+      const myPrefix = myEmail ? myEmail.split("@")[0].toLowerCase() : "";
+      const partnerName = getPartnerDisplayName().trim().toLowerCase();
+      const partnerPrefix = partnerEmail ? partnerEmail.split("@")[0].toLowerCase() : "";
+
+      const matchesMe = (
+        (myName && pLower === myName) ||
+        (myPrefix && pLower === myPrefix) ||
+        (myEmail && pLower === myEmail) ||
+        (pLower.length >= 2 && myTokens.includes(pLower))
+      );
+      const matchesPartner = (
+        rawPayer === "パートナー" ||
+        (partnerName && partnerName !== "パートナー" && pLower === partnerName) ||
+        (partnerPrefix && pLower === partnerPrefix) ||
+        (partnerEmail && pLower === partnerEmail)
+      );
+
+      if (item.ownerUid === state.user.uid) {
+        if (!rawPayer || rawPayer === "自分" || matchesMe) return "me";
+        if (matchesPartner) return "partner";
+        return item.isShared ? "partner" : "other";
+      } else {
+        if (matchesMe) return "me";
+        if (!rawPayer || rawPayer === "自分" || matchesPartner) return "partner";
+        return "partner";
+      }
+    }
+
+    function getDisplayPayerLabel(item, who) {
+      const raw = String(item.payer || "").trim();
+      if (who === "me") {
+        if (!raw || raw === "自分") return `自分 (${getMyDisplayName()})`;
+        return raw;
+      }
+      if (who === "partner") {
+        if (!raw || raw === "自分") return getPartnerDisplayName();
+        return raw;
+      }
+      return raw || "その他";
+    }
+
+    function getEffectivePartnerRole() {
+      return state.myLink?.partnerRole || "viewer";
+    }
+
+    function getEffectiveGeminiKey() {
+      if (state.localGeminiKey) return state.localGeminiKey.trim();
+      for (const link of state.incomingLinks) {
+        if (link.sharedGeminiKey) return link.sharedGeminiKey.trim();
+      }
+      return "";
+    }
+
+    function clearListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch {} });
+      unsubscribers = [];
+    }
+
+    async function bootFirebase() {
+      render();
+      if (!state.firebaseConfig) return;
+
+      try {
+        const m = await loadFirebaseModules();
+        const app = m.getApps().length ? m.getApps()[0] : m.initializeApp(state.firebaseConfig);
+        auth = m.getAuth(app);
+        db = m.getFirestore(app);
+
+        m.getRedirectResult(auth).catch(err => {
+          state.authError = formatAuthError(err);
+          render();
+        });
+
+        m.onAuthStateChanged(auth, (user) => {
+          clearListeners();
+          state.user = user;
+          state.authReady = true;
+          state.authError = "";
+          if (user) {
+            subscribeData(user);
+          } else {
+            state.myExpenses = [];
+            state.sharedWithMeExpenses = [];
+          }
+          render();
+        });
+      } catch (e) {
+        state.authError = "通信またはFirebase設定エラー: " + e.message;
+        state.authReady = true;
+        render();
+      }
+    }
+
+    function formatAuthError(err) {
+      if (!err) return "";
+      if (err.code === "auth/unauthorized-domain") {
+        return `Firebaseの「Authentication → 設定 → 承認済みドメイン」に「${location.hostname}」を追加してください。`;
+      }
+      if (err.code === "auth/popup-closed-by-user") {
+        return "ログイン画面が閉じられました。もう一度お試しください。";
+      }
+      return `認証エラー (${err.code || ""}): ${err.message}`;
+    }
+
+    function subscribeData(user) {
+      const emailLower = (user.email || "").toLowerCase();
+
+      unsubscribers.push(fb.onSnapshot(fb.doc(db, "links", user.uid), (snap) => {
+        state.myLink = snap.exists() ? snap.data() : null;
+        if (state.myLink?.myColorKey && PAYER_PALETTE[state.myLink.myColorKey]) {
+          state.myColorKey = state.myLink.myColorKey;
+          safeSet(STORAGE_MY_COLOR_KEY, state.myColorKey);
+        }
+        if (state.myLink?.partnerColorKey && PAYER_PALETTE[state.myLink.partnerColorKey]) {
+          state.partnerColorKey = state.myLink.partnerColorKey;
+          safeSet(STORAGE_PARTNER_COLOR_KEY, state.partnerColorKey);
+        }
+        render();
+      }));
+
+      if (emailLower) {
+        const qLinks = fb.query(fb.collection(db, "links"), fb.where("partnerEmail", "==", emailLower));
+        unsubscribers.push(fb.onSnapshot(qLinks, (snap) => {
+          state.incomingLinks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          render();
+        }));
+      }
+
+      const qMine = fb.query(fb.collection(db, "expenses"), fb.where("ownerUid", "==", user.uid));
+      unsubscribers.push(fb.onSnapshot(qMine, (snap) => {
+        state.myExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }));
+
+      if (emailLower) {
+        const qShared = fb.query(
+          fb.collection(db, "expenses"),
+          fb.where("isShared", "==", true),
+          fb.where("sharedWithEmail", "==", emailLower)
+        );
+        unsubscribers.push(fb.onSnapshot(qShared, (snap) => {
+          state.sharedWithMeExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          render();
+        }));
+      }
+    }
+
+    function getAllMergedExpenses() {
+      const map = new Map();
+      for (const item of state.myExpenses) map.set(item.id, item);
+      for (const item of state.sharedWithMeExpenses) {
+        if (!map.has(item.id)) map.set(item.id, item);
+      }
+      return Array.from(map.values()).sort((a, b) => {
+        if ((b.date || "") !== (a.date || "")) return (b.date || "").localeCompare(a.date || "");
+        return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
+      });
+    }
+
+    function getMonthExpenses() {
+      return getAllMergedExpenses().filter(x => (x.date || "").startsWith(state.selectedMonth));
+    }
+
+    function getMineItemsFromList(list) {
+      if (state.mineScope === "private_only") {
+        return list.filter(x => x.ownerUid === state.user?.uid && !x.isShared);
+      }
+      return list.filter(x => resolvePayerWho(x) === "me");
+    }
+
+    function shiftMonth(delta) {
+      const [y, m] = state.selectedMonth.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      render();
+    }
+
+    // 費目ごとの集計データを作成
+    function computeCategoryBreakdown(items, includePayerSplit = false) {
+      const total = items.reduce((s, x) => s + Number(x.paidAmount || 0), 0);
+      const map = {};
+      for (const c of CATEGORIES) {
+        map[c] = { category: c, amount: 0, discount: 0, count: 0, meAmount: 0, partnerAmount: 0, otherAmount: 0 };
+      }
+      for (const x of items) {
+        const c = CATEGORIES.includes(x.category) ? x.category : "その他";
+        const amt = Number(x.paidAmount || 0);
+        const disc = Number(x.discountAmount || 0);
+        map[c].amount += amt;
+        map[c].discount += disc;
+        map[c].count += 1;
+        if (includePayerSplit) {
+          const who = resolvePayerWho(x);
+          if (who === "me") map[c].meAmount += amt;
+          else if (who === "partner") map[c].partnerAmount += amt;
+          else map[c].otherAmount += amt;
+        }
+      }
+      const rows = Object.values(map)
+        .filter(r => r.count > 0)
+        .sort((a, b) => b.amount - a.amount || b.count - a.count)
+        .map(r => ({
+          ...r,
+          pct: total > 0 ? (r.amount / total) * 100 : 0,
+          color: CAT_COLORS[r.category] || "#8E8E93",
+          icon: CAT_ICONS[r.category] || "📦"
+        }));
+      return { total, rows };
+    }
+
+    // 共有支出における2人の負担バランスを計算
+    function computeSharedBurden(sharedItems) {
+      let mePaid = 0, partnerPaid = 0, otherPaid = 0;
+      let meCount = 0, partnerCount = 0, otherCount = 0;
+      let meDiscount = 0, partnerDiscount = 0;
+
+      for (const x of sharedItems) {
+        const amt = Number(x.paidAmount || 0);
+        const disc = Number(x.discountAmount || 0);
+        const who = resolvePayerWho(x);
+        if (who === "me") {
+          mePaid += amt; meCount += 1; meDiscount += disc;
+        } else if (who === "partner") {
+          partnerPaid += amt; partnerCount += 1; partnerDiscount += disc;
+        } else {
+          otherPaid += amt; otherCount += 1;
+        }
+      }
+      const total = mePaid + partnerPaid + otherPaid;
+      const pairTotal = mePaid + partnerPaid;
+      const mePct = total > 0 ? (mePaid / total) * 100 : 0;
+      const partnerPct = total > 0 ? (partnerPaid / total) * 100 : 0;
+      const otherPct = total > 0 ? (otherPaid / total) * 100 : 0;
+      // 2人分の折半差額
+      const diffFromHalf = (mePaid - partnerPaid) / 2;
+
+      return {
+        total, pairTotal,
+        mePaid, partnerPaid, otherPaid,
+        meCount, partnerCount, otherCount,
+        meDiscount, partnerDiscount,
+        mePct, partnerPct, otherPct,
+        diffFromHalf
+      };
+    }
+
+    function renderSvgDonut(breakdown, centerLabel) {
+      const r = 42;
+      const c = 2 * Math.PI * r;
+      let offset = 0;
+      const segments = breakdown.rows.filter(row => row.amount > 0);
+
+      if (breakdown.total <= 0 || segments.length === 0) {
+        return `
+          <svg width="116" height="116" viewBox="0 0 116 116" style="flex-shrink:0;">
+            <circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--card-secondary)" stroke-width="14" />
+            <text x="58" y="54" text-anchor="middle" font-size="10" fill="var(--subtext)" font-weight="600">${esc(centerLabel)}</text>
+            <text x="58" y="70" text-anchor="middle" font-size="13" fill="var(--text)" font-weight="800">¥0</text>
+          </svg>
+        `;
+      }
+
+      const circles = segments.map(seg => {
+        const len = (seg.amount / breakdown.total) * c;
+        const dashArray = `${Math.max(0, len - (segments.length > 1 ? 1.5 : 0))} ${c}`;
+        const dashOffset = -offset;
+        offset += len;
+        return `<circle cx="58" cy="58" r="${r}" fill="none" stroke="${seg.color}" stroke-width="14" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 58 58)" />`;
+      }).join("");
+
+      return `
+        <svg width="116" height="116" viewBox="0 0 116 116" style="flex-shrink:0;">
+          <circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--card-secondary)" stroke-width="14" />
+          ${circles}
+          <text x="58" y="52" text-anchor="middle" font-size="10" fill="var(--subtext)" font-weight="600">${esc(centerLabel)}</text>
+          <text x="58" y="69" text-anchor="middle" font-size="12.5" fill="var(--text)" font-weight="800">¥${breakdown.total.toLocaleString()}</text>
+        </svg>
+      `;
+    }
+
+    async function fileToInlineData(file) {
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const base64 = String(reader.result).split(",")[1];
+            resolve({ mimeType: "application/pdf", data: base64 });
+          };
+          reader.onerror = () => reject(new Error("PDFの読み込みに失敗しました"));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1600;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+            canvas.width = 0; canvas.height = 0;
+            URL.revokeObjectURL(objectUrl);
+            resolve({ mimeType: "image/jpeg", data: dataUrl.split(",")[1] });
+          } catch (err) {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("画像の読み込みに失敗しました"));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    // --- Google Gemini 自動モデル検出＆フォールバックエンジン ---
+    function scoreGeminiModel(id) {
+      const lower = id.toLowerCase();
+      const verMatch = lower.match(/^gemini-(\d+(?:\.\d+)?)/);
+      const ver = verMatch ? parseFloat(verMatch[1]) : 0;
+      if (ver > 0 && ver <= 2.5) return -100 + ver;
+
+      const isFlashLite = lower.includes("flash-lite");
+      const isFlash = lower.includes("flash") && !isFlashLite;
+      const isPro = lower.includes("pro");
+      const isLatestAlias = lower.endsWith("-latest");
+      const isPreview = lower.includes("preview") || lower.includes("exp");
+
+      let score = 0;
+      if (isFlashLite) score += 290;
+      else if (isFlash) score += 290;
+      else if (isPro) score += 160;
+      else score += 100;
+
+      if (ver > 0) score += ver * 20;
+      else if (isLatestAlias) score += 72;
+
+      if (!isPreview) score += 6;
+      return score;
+    }
+
+    async function getGoogleModelCandidates(apiKey) {
+      const fallbackDefaults = [
+        "gemini-3.8-flash",
+        "gemini-3.8-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest",
+        "gemini-3.6-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash"
+      ];
+
+      const now = Date.now();
+      let discovered = null;
+
+      if (modelCache.key === apiKey && modelCache.list && (now - modelCache.fetchedAt < 10 * 60 * 1000)) {
+        discovered = modelCache.list;
+      } else {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+            { signal: ctrl.signal }
+          );
+          clearTimeout(timer);
+          if (res.ok) {
+            const json = await res.json();
+            const rawModels = Array.isArray(json.models) ? json.models : [];
+            const valid = rawModels
+              .filter(m => {
+                const methods = m.supportedGenerationMethods || [];
+                if (!methods.includes("generateContent")) return false;
+                const id = String(m.name || "").replace(/^models\//, "");
+                if (!id.startsWith("gemini-")) return false;
+                if (/embedding|imagen|veo|tts|audio|image|robotics|computer-use|aqa|learnlm|live|dialog|thinking-only/i.test(id)) return false;
+                const vm = id.match(/^gemini-(\d+(?:\.\d+)?)/i);
+                if (vm && parseFloat(vm[1]) <= 2.5) return false;
+                return true;
+              })
+              .map(m => String(m.name).replace(/^models\//, ""));
+
+            if (valid.length > 0) {
+              discovered = valid;
+              modelCache.key = apiKey;
+              modelCache.list = valid;
+              modelCache.fetchedAt = now;
+            }
+          }
+        } catch (_) {}
+      }
+
+      const pool = discovered && discovered.length > 0 ? discovered : fallbackDefaults;
+      const sorted = [...new Set(pool)]
+        .filter(id => !unavailableModels.has(id))
+        .sort((a, b) => scoreGeminiModel(b) - scoreGeminiModel(a));
+
+      const flashes = sorted.filter(id => id.includes("flash") && !id.includes("flash-lite"));
+      const lites = sorted.filter(id => id.includes("flash-lite"));
+      const others = sorted.filter(id => !id.includes("flash"));
+
+      const interleaved = [];
+      if (flashes[0]) interleaved.push(flashes[0]);
+      if (lites[0]) interleaved.push(lites[0]);
+      if (lites[1]) interleaved.push(lites[1]);
+      if (flashes[1]) interleaved.push(flashes[1]);
+      for (const m of [...lites.slice(2), ...flashes.slice(2), ...others]) {
+        if (!interleaved.includes(m)) interleaved.push(m);
+      }
+
+      return interleaved.slice(0, 6);
+    }
+
+    function extractJsonFromText(rawText) {
+      const cleaned = String(rawText || "").trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      try {
+        const obj = JSON.parse(cleaned);
+        return Array.isArray(obj) ? (obj[0] || {}) : (obj || {});
+      } catch {
+        const firstBrace = cleaned.indexOf("{");
+        const lastBrace = cleaned.lastIndexOf("}");
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          const obj = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          return Array.isArray(obj) ? (obj[0] || {}) : (obj || {});
+        }
+        throw new Error("AI応答の読み取りに失敗しました");
+      }
+    }
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function callGeminiModelOnce(apiKey, modelId, prompt, payloadData) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 28000);
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: payloadData.mimeType, data: payloadData.data } }
+                ]
+              }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          const msg = errJson.error?.message || `APIエラー (${res.status})`;
+          const err = new Error(msg);
+          err.httpStatus = res.status;
+          err.apiStatus = String(errJson.error?.status || "");
+          throw err;
+        }
+
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "{}";
+        return extractJsonFromText(rawText);
+      } catch (e) {
+        clearTimeout(timer);
+        if (e.name === "AbortError") {
+          const tErr = new Error("応答がタイムアウトしました");
+          tErr.isTransient = true;
+          throw tErr;
+        }
+        throw e;
+      }
+    }
+
+    async function analyzeFileWithGemini(file) {
+      const apiKey = getEffectiveGeminiKey();
+      if (!apiKey) {
+        showToast("先に「共有・設定」タブでGemini APIキーを設定してください");
+        return;
+      }
+
+      syncModalInputsToEditingState();
+      state.aiScanning = true;
+      state.aiScanNotice = "AIが書類・レシートを解析しています…";
+      renderModalOnly();
+
+      let payloadData = null;
+      try {
+        payloadData = await fileToInlineData(file);
+        const today = new Date().toISOString().slice(0, 10);
+        const prompt = `あなたは高精度な日本の家計簿AIです。添付されたレシート写真・決済画面スクリーンショット・PDF領収書から情報を読み取り、以下のJSON形式で返してください。
+- date: "YYYY-MM-DD"形式の日付（不明な場合は "${today}"）
+- category: 次のいずれか1つ ["食費","日用品","交通費","交際費","趣味・娯楽","医療・美容","光熱・通信","仕事・備品","住居・家具","その他"]
+- store: 店舗名・施設名・サービス名（Googleマップ検索に適した名称）
+- details: 購入品目や内容の簡潔な要約（例: "カフェラテ、サンドイッチ 他2点"）
+- paidAmount: クーポンやポイント値引き「後」に実際に支払った最終支払金額（整数・円）
+- discountAmount: クーポン利用額・ポイント利用額・割引額の合計（整数・円。割引がなければ 0）
+- isBusinessExpense: 業務経費・仕事用備品・交通費領収書らしければ true、一般的な生活支出なら false
+- memo: 決済手段（PayPay・クレジット等）やポイント・クーポン内訳など補足があれば簡潔に記載（なければ ""）`;
+
+        const candidates = await getGoogleModelCandidates(apiKey);
+        if (candidates.length === 0) {
+          throw new Error("利用可能なGeminiモデルが見つかりませんでした");
+        }
+
+        let parsed = null;
+        let usedModel = "";
+        let lastError = null;
+        let sawCongestion = false;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const modelId = candidates[i];
+          if (i > 0) {
+            state.aiScanNotice = `混雑・制限を回避して別モデルへ自動切替中… (${modelId})`;
+            renderModalOnly();
+            await sleepMs(350);
+          }
+
+          try {
+            parsed = await callGeminiModelOnce(apiKey, modelId, prompt, payloadData);
+            usedModel = modelId;
+            break;
+          } catch (err) {
+            lastError = err;
+            const msg = String(err.message || "");
+
+            if (/API key not valid|API_KEY_INVALID/i.test(msg)) {
+              throw new Error("Gemini APIキーが無効です。「共有・設定」タブでキーを確認してください。");
+            }
+
+            if (err.httpStatus === 404 || /no longer available|is not found|not supported|deprecated/i.test(msg)) {
+              unavailableModels.add(modelId);
+              continue;
+            }
+
+            if (
+              err.isTransient ||
+              err.httpStatus === 503 ||
+              err.httpStatus === 429 ||
+              err.httpStatus >= 500 ||
+              /high demand|overloaded|temporarily|UNAVAILABLE|RESOURCE_EXHAUSTED|quota/i.test(msg)
+            ) {
+              sawCongestion = true;
+              continue;
+            }
+          }
+        }
+
+        if (!parsed && sawCongestion) {
+          const retryPool = candidates
+            .filter(id => !unavailableModels.has(id))
+            .sort((a, b) => (b.includes("flash-lite") ? 1 : 0) - (a.includes("flash-lite") ? 1 : 0))
+            .slice(0, 2);
+
+          for (const modelId of retryPool) {
+            state.aiScanNotice = `サーバー混雑のため待機して自動再試行中… (${modelId})`;
+            renderModalOnly();
+            await sleepMs(2500);
+            try {
+              parsed = await callGeminiModelOnce(apiKey, modelId, prompt, payloadData);
+              usedModel = modelId;
+              break;
+            } catch (err) {
+              lastError = err;
+            }
+          }
+        }
+
+        if (!parsed) {
+          throw lastError || new Error("すべてのGoogleモデルが混雑しています。少し待ってお試しください。");
+        }
+
+        syncModalInputsToEditingState();
+        const ed = state.editingExpense;
+        if (parsed.date) ed.date = parsed.date;
+        if (CATEGORIES.includes(parsed.category)) ed.category = parsed.category;
+        if (parsed.store) ed.store = parsed.store;
+        if (parsed.details) ed.details = parsed.details;
+        if (typeof parsed.paidAmount === "number") ed.paidAmount = Math.max(0, Math.round(parsed.paidAmount));
+        if (typeof parsed.discountAmount === "number") ed.discountAmount = Math.max(0, Math.round(parsed.discountAmount));
+        if (typeof parsed.isBusinessExpense === "boolean") ed.isBusinessExpense = parsed.isBusinessExpense;
+        if (parsed.memo) ed.memo = ed.memo ? `${ed.memo} / ${parsed.memo}` : parsed.memo;
+
+        state.aiScanNotice = `✓ AI解析完了 [${usedModel}]（元画像は即時破棄しました）`;
+        showToast("レシート内容を自動入力しました");
+      } catch (err) {
+        state.aiScanNotice = "解析失敗: " + err.message;
+        showToast("解析に失敗しました");
+      } finally {
+        if (payloadData) {
+          payloadData.data = "";
+          payloadData = null;
+        }
+        state.aiScanning = false;
+        renderModalOnly();
+      }
+    }
+
+    function openNewExpenseModal() {
+      const defaultPayer = getMyDisplayName();
+      const hasPartner = Boolean(getEffectivePartnerEmail());
+      // 「自分のみ（非共有のみ）」を見ている時はデフォルト非共有、それ以外は共有相手がいれば共有ON
+      const defaultShared = (state.viewMode === "mine" && state.mineScope === "private_only") ? false : hasPartner;
+
+      state.editingExpense = {
+        id: null,
+        date: new Date().toISOString().slice(0, 10),
+        category: state.categoryFilter || "食費",
+        store: "",
+        details: "",
+        paidAmount: "",
+        discountAmount: 0,
+        payer: defaultPayer,
+        payerChoice: "me",
+        isBusinessExpense: false,
+        isShared: state.viewMode === "shared" ? true : defaultShared,
+        memo: "",
+        ownerUid: state.user.uid
+      };
+      state.aiScanNotice = "";
+      state.modalOpen = true;
+      render();
+    }
+
+    function openEditExpenseModal(id) {
+      const found = getAllMergedExpenses().find(x => x.id === id);
+      if (!found) return;
+      const who = resolvePayerWho(found);
+      state.editingExpense = {
+        ...found,
+        payerChoice: who
+      };
+      state.aiScanNotice = "";
+      state.modalOpen = true;
+      render();
+    }
+
+    function canEditExpense(exp) {
+      if (!state.user || !exp) return false;
+      if (exp.ownerUid === state.user.uid) return true;
+      return exp.isShared === true && exp.partnerRole === "editor";
+    }
+
+    function syncModalInputsToEditingState() {
+      const ed = state.editingExpense;
+      if (!ed) return;
+      const getVal = (id) => document.getElementById(id)?.value;
+      const getChk = (id) => document.getElementById(id)?.checked;
+      if (document.getElementById("f-date")) ed.date = getVal("f-date");
+      if (document.getElementById("f-cat")) ed.category = getVal("f-cat");
+      if (document.getElementById("f-store")) ed.store = getVal("f-store");
+      if (document.getElementById("f-details")) ed.details = getVal("f-details");
+      if (document.getElementById("f-paid")) ed.paidAmount = getVal("f-paid") === "" ? "" : Number(getVal("f-paid"));
+      if (document.getElementById("f-discount")) ed.discountAmount = Number(getVal("f-discount") || 0);
+      if (document.getElementById("f-payer")) ed.payer = getVal("f-payer");
+      if (document.getElementById("f-memo")) ed.memo = getVal("f-memo");
+      if (document.getElementById("f-biz")) ed.isBusinessExpense = Boolean(getChk("f-biz"));
+      if (document.getElementById("f-shared")) ed.isShared = Boolean(getChk("f-shared"));
+    }
+
+    async function saveExpense() {
+      syncModalInputsToEditingState();
+      const ed = state.editingExpense;
+      if (!ed || !canEditExpense(ed)) return;
+
+      const paid = Number(ed.paidAmount || 0);
+      const discount = Number(ed.discountAmount || 0);
+      const myEmail = (state.user.email || "").toLowerCase();
+      const partnerEmail = getEffectivePartnerEmail();
+
+      if (ed.isShared && ed.ownerUid === state.user.uid && !partnerEmail) {
+        showToast("共有ONにするには「設定」タブで相手のGmailを設定してください");
+        return;
+      }
+
+      let payerEmailToSave = "__other__";
+      if (ed.payerChoice === "me") {
+        payerEmailToSave = myEmail;
+      } else if (ed.payerChoice === "partner") {
+        payerEmailToSave = partnerEmail || "__partner__";
+      }
+
+      const defaultNameForChoice = ed.payerChoice === "me"
+        ? getMyDisplayName()
+        : (ed.payerChoice === "partner" ? getPartnerDisplayName() : "その他");
+
+      const isMine = ed.ownerUid === state.user.uid;
+      const payload = {
+        date: ed.date || new Date().toISOString().slice(0, 10),
+        category: ed.category || "その他",
+        store: (ed.store || "").trim(),
+        details: (ed.details || "").trim(),
+        paidAmount: Math.max(0, Math.round(paid)),
+        discountAmount: Math.max(0, Math.round(discount)),
+        payer: (ed.payer || "").trim() || defaultNameForChoice,
+        payerEmail: payerEmailToSave,
+        isBusinessExpense: Boolean(ed.isBusinessExpense),
+        isShared: Boolean(ed.isShared),
+        memo: (ed.memo || "").trim(),
+        updatedAtMs: Date.now(),
+        updatedAt: fb.serverTimestamp()
+      };
+
+      try {
+        if (!ed.id) {
+          payload.ownerUid = state.user.uid;
+          payload.ownerEmail = myEmail;
+          payload.sharedWithEmail = payload.isShared ? partnerEmail : "";
+          payload.partnerRole = getEffectivePartnerRole();
+          payload.createdAt = fb.serverTimestamp();
+          await fb.addDoc(fb.collection(db, "expenses"), payload);
+          showToast("支出を記録しました");
+        } else {
+          if (isMine) {
+            payload.ownerUid = ed.ownerUid;
+            payload.sharedWithEmail = payload.isShared ? partnerEmail : "";
+            payload.partnerRole = getEffectivePartnerRole();
+          } else {
+            payload.ownerUid = ed.ownerUid;
+            payload.sharedWithEmail = ed.sharedWithEmail;
+            payload.partnerRole = ed.partnerRole;
+          }
+          await fb.updateDoc(fb.doc(db, "expenses", ed.id), payload);
+          showToast("変更を保存しました");
+        }
+        state.modalOpen = false;
+        state.editingExpense = null;
+        render();
+      } catch (err) {
+        showToast("保存エラー: " + err.message);
+      }
+    }
+
+    async function removeExpense() {
+      const ed = state.editingExpense;
+      if (!ed?.id || !canEditExpense(ed)) return;
+      if (!confirm("この支出データを削除しますか？")) return;
+      try {
+        await fb.deleteDoc(fb.doc(db, "expenses", ed.id));
+        state.modalOpen = false;
+        state.editingExpense = null;
+        showToast("削除しました");
+        render();
+      } catch (err) {
+        showToast("削除エラー: " + err.message);
+      }
+    }
+
+    async function savePartnerAndApiSettings() {
+      const partnerInput = (document.getElementById("s-partner-email")?.value || "").trim().toLowerCase();
+      const partnerNickInput = (document.getElementById("s-partner-nick")?.value || "").trim();
+      const roleInput = document.getElementById("s-partner-role")?.value || "viewer";
+      const geminiInput = (document.getElementById("s-gemini-key")?.value || "").trim();
+      const shareKeyWithPartner = Boolean(document.getElementById("s-share-key")?.checked);
+
+      safeSet(STORAGE_GEMINI_KEY, geminiInput);
+      safeSet(STORAGE_MY_COLOR_KEY, state.myColorKey);
+      safeSet(STORAGE_PARTNER_COLOR_KEY, state.partnerColorKey);
+      state.localGeminiKey = geminiInput;
+
+      try {
+        await fb.setDoc(fb.doc(db, "links", state.user.uid), {
+          ownerUid: state.user.uid,
+          ownerEmail: (state.user.email || "").toLowerCase(),
+          ownerName: state.user.displayName || "",
+          partnerEmail: partnerInput,
+          partnerNickname: partnerNickInput,
+          partnerRole: roleInput,
+          myColorKey: state.myColorKey,
+          partnerColorKey: state.partnerColorKey,
+          sharedGeminiKey: shareKeyWithPartner ? geminiInput : "",
+          updatedAt: fb.serverTimestamp()
+        });
+
+        const sharedDocs = state.myExpenses.filter(x => x.isShared);
+        if (sharedDocs.length > 0) {
+          const batch = fb.writeBatch(db);
+          for (const item of sharedDocs) {
+            batch.update(fb.doc(db, "expenses", item.id), {
+              sharedWithEmail: partnerInput,
+              partnerRole: roleInput
+            });
+          }
+          await batch.commit();
+        }
+        showToast("設定・カラーを保存しました");
+        render();
+      } catch (err) {
+        showToast("設定保存エラー: " + err.message);
+      }
+    }
+
+    function renderStandaloneBanner() {
+      if (isStandaloneMode() || state.dismissStandaloneTip) return "";
+      return `
+        <div class="card" style="margin: 12px 16px 0; border-color: var(--accent); background: var(--accent-soft);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="font-size:13px; line-height:1.5;">
+              <strong>📲 先に「ホーム画面に追加」してください</strong><br/>
+              Safari下の共有ボタン <strong>[↑]</strong> → <strong>「ホーム画面に追加」</strong> を押し、ホーム画面の <strong>Folio</strong> アイコンから開くと純正アプリのような全画面で稼働します。
+            </div>
+            <button id="btn-dismiss-tip" style="background:none;border:none;font-size:18px;color:var(--subtext);padding:0 4px;">×</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetupScreen() {
+      return `
+        <div class="app-shell" style="padding: 20px 18px 40px;">
+          ${renderStandaloneBanner()}
+          <div style="text-align:center; margin: 28px 0 24px;">
+            <div style="font-size:34px; font-weight:800; letter-spacing:-0.8px;">Folio</div>
+            <div style="color:var(--subtext); font-size:14px; margin-top:4px;">プライベート・スマート家計簿</div>
+          </div>
+
+          <div class="card">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--card-secondary); padding:4px; border-radius:12px; margin-bottom:16px;">
+              <button id="tab-setup-owner" class="btn" style="padding:9px; border-radius:9px; font-size:13px; background:${state.setupMode === 'owner' ? 'var(--card)' : 'transparent'};">オーナー初期設定</button>
+              <button id="tab-setup-invite" class="btn" style="padding:9px; border-radius:9px; font-size:13px; background:${state.setupMode === 'invite' ? 'var(--card)' : 'transparent'};">招待コードで参加</button>
+            </div>
+
+            ${state.setupMode === "owner" ? `
+              <div class="field-group">
+                <label class="field-label">Firebase 接続コード（firebaseConfig）</label>
+                <textarea id="cfg-input" class="field-input" rows="6" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  projectId: &quot;...&quot;&#10;}; をそのまま貼り付け"></textarea>
+                <div style="font-size:12px; color:var(--subtext); margin-top:6px; line-height:1.45;">
+                  ※このコードはお使いのiPhone内のみに保存され、外部には公開されません。
+                </div>
+              </div>
+            ` : `
+              <div class="field-group">
+                <label class="field-label">パートナーから受け取った招待コード</label>
+                <textarea id="cfg-input" class="field-input" rows="4" placeholder="FOLIO1:... で始まる招待コードを貼り付け"></textarea>
+              </div>
+            `}
+
+            <button id="btn-save-cfg" class="btn btn-primary">接続して次へ進む</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoginScreen() {
+      return `
+        <div class="app-shell" style="padding: 24px 18px; display:flex; flex-direction:column; justify-content:center; min-height:90dvh;">
+          ${renderStandaloneBanner()}
+          <div style="text-align:center; margin-bottom:28px;">
+            <div style="width:72px;height:72px;border-radius:20px;background:#1C1C1E;color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin-bottom:14px;box-shadow:0 10px 24px rgba(0,0,0,0.18);">F</div>
+            <div style="font-size:32px; font-weight:800; letter-spacing:-0.6px;">Folio</div>
+            <div style="color:var(--subtext); font-size:14px; margin-top:6px;">Googleアカウントで安全にログイン</div>
+          </div>
+
+          <div class="card">
+            ${state.authError ? `
+              <div style="background:rgba(255,59,48,0.14); color:var(--red); padding:12px; border-radius:12px; font-size:13px; margin-bottom:14px; line-height:1.5;">
+                ${esc(state.authError)}
+              </div>
+            ` : ""}
+            <button id="btn-google-popup" class="btn btn-primary" style="margin-bottom:10px;">
+              <span>Googleアカウントでログイン</span>
+            </button>
+            <button id="btn-google-redirect" class="btn btn-secondary" style="width:100%; font-size:13px; padding:10px;">
+              ポップアップが開かない場合はこちら
+            </button>
+            <div style="font-size:12px; color:var(--subtext); margin-top:14px; text-align:center; line-height:1.5;">
+              承認済みドメイン確認用: <strong>${esc(location.hostname || "未設定")}</strong>
+            </div>
+          </div>
+
+          <button id="btn-reset-cfg" style="margin-top:24px; background:none; border:none; color:var(--subtext); font-size:13px; text-decoration:underline; cursor:pointer;">
+            Firebase接続設定をやり直す
+          </button>
+        </div>
+      `;
+    }
+
+    // 共有負担バランスカード描画（ホームの「共有」モード＆分析タブで共用）
+    function renderSharedBurdenCard(sharedItems, interactiveFilter = false) {
+      const b = computeSharedBurden(sharedItems);
+      const myTheme = getPayerTheme("me");
+      const ptTheme = getPayerTheme("partner");
+      const myName = getMyDisplayName();
+      const ptName = getPartnerDisplayName();
+
+      let settlementHtml = "";
+      if (b.pairTotal === 0) {
+        settlementHtml = `<span style="color:var(--subtext);">この月の共有支出はまだありません</span>`;
+      } else if (Math.round(Math.abs(b.diffFromHalf)) === 0) {
+        settlementHtml = `⚖️ 2人の負担額は<strong>ちょうど同額（50% : 50%）</strong>です`;
+      } else if (b.diffFromHalf > 0) {
+        const diffTotal = Math.round(b.mePaid - b.partnerPaid);
+        const halfSettle = Math.round(b.diffFromHalf);
+        settlementHtml = `💡 あなたが <strong>¥${diffTotal.toLocaleString()}</strong> 多く負担中（折半目安: ${esc(ptName)} → あなたへ <strong>¥${halfSettle.toLocaleString()}</strong>）`;
+      } else {
+        const diffTotal = Math.round(b.partnerPaid - b.mePaid);
+        const halfSettle = Math.round(Math.abs(b.diffFromHalf));
+        settlementHtml = `💡 ${esc(ptName)}さんが <strong>¥${diffTotal.toLocaleString()}</strong> 多く負担中（折半目安: あなた → ${esc(ptName)}へ <strong>¥${halfSettle.toLocaleString()}</strong>）`;
+      }
+
+      const meActive = interactiveFilter && state.payerFilter === "me";
+      const ptActive = interactiveFilter && state.payerFilter === "partner";
+
+      return `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div style="font-size:14px; font-weight:800;">⚖️ 共有支出の負担バランス</div>
+            <div style="font-size:12px; color:var(--subtext); font-weight:600;">共有合計 ¥${b.total.toLocaleString()}</div>
+          </div>
+
+          <div class="stack-bar" style="height:12px; margin-bottom:12px;">
+            ${b.total > 0 ? `
+              ${b.mePaid > 0 ? `<div style="width:${b.mePct}%; background:${myTheme.hex};"></div>` : ""}
+              ${b.partnerPaid > 0 ? `<div style="width:${b.partnerPct}%; background:${ptTheme.hex};"></div>` : ""}
+              ${b.otherPaid > 0 ? `<div style="width:${b.otherPct}%; background:${OTHER_PAYER_STYLE.hex};"></div>` : ""}
+            ` : `<div style="width:100%; background:var(--card-secondary);"></div>`}
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div ${interactiveFilter ? `data-payer-card="me"` : ""} style="padding:11px 12px; border-radius:14px; background:${myTheme.soft}; border:1.5px solid ${meActive ? myTheme.hex : myTheme.border}; ${interactiveFilter ? 'cursor:pointer;' : ''}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:${myTheme.hex}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <span class="payer-dot" style="background:${myTheme.hex};"></span>自分 (${esc(myName)})
+                </span>
+                <span style="font-size:12px; font-weight:800; color:${myTheme.hex};">${b.mePct.toFixed(0)}%</span>
+              </div>
+              <div style="font-size:19px; font-weight:800; margin-top:4px;">¥${b.mePaid.toLocaleString()}</div>
+              <div style="font-size:11px; color:var(--subtext); margin-top:2px;">${b.meCount}件の支払い${meActive ? '・絞り込み中' : ''}</div>
+            </div>
+
+            <div ${interactiveFilter ? `data-payer-card="partner"` : ""} style="padding:11px 12px; border-radius:14px; background:${ptTheme.soft}; border:1.5px solid ${ptActive ? ptTheme.hex : ptTheme.border}; ${interactiveFilter ? 'cursor:pointer;' : ''}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:${ptTheme.hex}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <span class="payer-dot" style="background:${ptTheme.hex};"></span>${esc(ptName)}
+                </span>
+                <span style="font-size:12px; font-weight:800; color:${ptTheme.hex};">${b.partnerPct.toFixed(0)}%</span>
+              </div>
+              <div style="font-size:19px; font-weight:800; margin-top:4px;">¥${b.partnerPaid.toLocaleString()}</div>
+              <div style="font-size:11px; color:var(--subtext); margin-top:2px;">${b.partnerCount}件の支払い${ptActive ? '・絞り込み中' : ''}</div>
+            </div>
+          </div>
+
+          ${b.otherPaid > 0 ? `
+            <div style="font-size:11.5px; color:var(--subtext); margin-bottom:8px;">
+              ※その他（共通財布など）の支払い: ¥${b.otherPaid.toLocaleString()} (${b.otherPct.toFixed(0)}%・${b.otherCount}件)
+            </div>
+          ` : ""}
+
+          <div style="background:var(--card-secondary); border-radius:11px; padding:9px 12px; font-size:12px; line-height:1.5;">
+            ${settlementHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // ホーム画面内のコンパクト費目内訳カード（タップで費目絞り込み対応）
+    function renderHomeCategoryCard(modeItems, titleLabel) {
+      const bd = computeCategoryBreakdown(modeItems, state.viewMode === "shared");
+      if (bd.rows.length === 0) return "";
+
+      const myTheme = getPayerTheme("me");
+      const ptTheme = getPayerTheme("partner");
+      const visibleRows = state.showAllHomeCats ? bd.rows : bd.rows.slice(0, 4);
+      const hiddenCount = bd.rows.length - visibleRows.length;
+
+      return `
+        <div class="card" style="margin-bottom:14px; padding:14px 15px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <div style="font-size:13.5px; font-weight:800;">📊 ${esc(titleLabel)}</div>
+            ${state.categoryFilter ? `
+              <button id="btn-clear-cat" style="background:var(--accent-soft); color:var(--accent); border:none; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer;">
+                × ${esc(state.categoryFilter)} を解除
+              </button>
+            ` : `<span style="font-size:11.5px; color:var(--subtext);">タップで絞り込み</span>`}
+          </div>
+
+          <div class="stack-bar" style="margin-bottom:10px;">
+            ${bd.rows.map(r => `<div style="width:${r.pct}%; background:${r.color};"></div>`).join("")}
+          </div>
+
+          <div>
+            ${visibleRows.map(r => {
+              const isSel = state.categoryFilter === r.category;
+              return `
+                <div class="cat-row ${isSel ? 'selected' : ''}" data-cat-filter="${esc(r.category)}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                    <div style="display:flex; align-items:center; gap:7px; font-weight:700;">
+                      <span style="width:8px; height:8px; border-radius:50%; background:${r.color}; display:inline-block;"></span>
+                      <span>${r.icon} ${esc(r.category)}</span>
+                      <span style="font-size:11px; color:var(--subtext); font-weight:600;">(${r.count}件)</span>
+                    </div>
+                    <div style="display:flex; align-items:baseline; gap:6px;">
+                      <span style="font-weight:800;">¥${r.amount.toLocaleString()}</span>
+                      <span style="font-size:11.5px; color:var(--subtext); font-weight:700; min-width:38px; text-align:right;">${r.pct.toFixed(1)}%</span>
+                    </div>
+                  </div>
+                  <div style="height:5px; background:var(--card-secondary); border-radius:999px; overflow:hidden; margin-top:5px;">
+                    <div style="width:${r.pct}%; height:100%; background:${r.color}; border-radius:999px;"></div>
+                  </div>
+                  ${state.viewMode === "shared" && (r.meAmount > 0 || r.partnerAmount > 0) ? `
+                    <div style="display:flex; gap:10px; font-size:11px; color:var(--subtext); margin-top:4px;">
+                      <span style="color:${myTheme.hex}; font-weight:600;">● 自分 ¥${r.meAmount.toLocaleString()}</span>
+                      <span style="color:${ptTheme.hex}; font-weight:600;">● ${esc(getPartnerDisplayName())} ¥${r.partnerAmount.toLocaleString()}</span>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${bd.rows.length > 4 ? `
+            <button id="btn-toggle-home-cats" style="width:100%; margin-top:6px; padding:7px; background:none; border:none; color:var(--accent); font-size:12.5px; font-weight:700; cursor:pointer;">
+              ${state.showAllHomeCats ? "閉じる ▴" : `残り${hiddenCount}費目をすべて表示 ▾`}
+            </button>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderMonthHeader() {
+      const [yr, mo] = state.selectedMonth.split("-");
+      return `
+        <div class="glass-header">
+          <div style="max-width:484px; margin:0 auto;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="font-size:23px; font-weight:800; letter-spacing:-0.5px;">Folio</div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button id="btn-prev-month" class="btn-secondary" style="border-radius:999px; width:32px; height:32px; border:0.5px solid var(--border); cursor:pointer;">‹</button>
+                <span style="font-weight:700; font-size:15px; min-width:94px; text-align:center;">${esc(yr)}年${Number(mo)}月</span>
+                <button id="btn-next-month" class="btn-secondary" style="border-radius:999px; width:32px; height:32px; border:0.5px solid var(--border); cursor:pointer;">›</button>
+              </div>
+            </div>
+
+            ${state.activeTab === "home" ? `
+              <div class="segmented" style="margin-top:10px;">
+                <button class="seg-btn ${state.viewMode === 'all' ? 'active' : ''}" data-mode="all">すべて</button>
+                <button class="seg-btn ${state.viewMode === 'mine' ? 'active' : ''}" data-mode="mine">👤 自分のみ</button>
+                <button class="seg-btn ${state.viewMode === 'shared' ? 'active' : ''}" data-mode="shared">👥 共有</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeTab() {
+      const monthItems = getMonthExpenses();
+      const myTheme = getPayerTheme("me");
+      const ptTheme = getPayerTheme("partner");
+      const ptName = getPartnerDisplayName();
+
+      // 1. モード別のベース抽出
+      let baseModeItems = monthItems;
+      if (state.viewMode === "mine") {
+        baseModeItems = getMineItemsFromList(monthItems);
+      } else if (state.viewMode === "shared") {
+        baseModeItems = monthItems.filter(x => x.isShared);
+      }
+
+      // 2. 検索・支払者・経費フィルタ適用（費目カード集計の母集団）
+      const preCatFiltered = baseModeItems.filter(x => {
+        if (state.onlyBusiness && !x.isBusinessExpense) return false;
+        if (state.viewMode !== "mine" && state.payerFilter !== "all") {
+          if (resolvePayerWho(x) !== state.payerFilter) return false;
+        }
+        if (state.searchQuery.trim()) {
+          const q = state.searchQuery.trim().toLowerCase();
+          const hay = `${x.store || ""} ${x.details || ""} ${x.memo || ""} ${x.category || ""} ${x.payer || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // 3. 費目フィルタ適用（明細リスト表示用）
+      const filtered = state.categoryFilter
+        ? preCatFiltered.filter(x => x.category === state.categoryFilter)
+        : preCatFiltered;
+
+      const totalPaid = filtered.reduce((s, x) => s + Number(x.paidAmount || 0), 0);
+      const totalDiscount = filtered.reduce((s, x) => s + Number(x.discountAmount || 0), 0);
+      const totalGross = totalPaid + totalDiscount;
+      const totalBiz = filtered.filter(x => x.isBusinessExpense).reduce((s, x) => s + Number(x.paidAmount || 0), 0);
+
+      // 「自分のみ」モード用の内訳（個人用 vs 共有での自己負担）
+      const myPrivatePaid = filtered.filter(x => !x.isShared).reduce((s, x) => s + Number(x.paidAmount || 0), 0);
+      const mySharedPaid = filtered.filter(x => x.isShared).reduce((s, x) => s + Number(x.paidAmount || 0), 0);
+
+      const groups = {};
+      for (const item of filtered) {
+        const d = item.date || "日付未設定";
+        if (!groups[d]) groups[d] = [];
+        groups[d].push(item);
+      }
+
+      const heroClass = state.viewMode === "mine" ? "hero-card mode-mine" : (state.viewMode === "shared" ? "hero-card mode-shared" : "hero-card");
+      const heroTitle = state.viewMode === "mine"
+        ? (state.mineScope === "private_only" ? "🔒 自分専用（非共有）支出" : "👤 自分の支払トータル")
+        : (state.viewMode === "shared" ? "👥 共有支出トータル" : "実支払額トータル（全体）");
+
+      const catTitle = state.viewMode === "mine"
+        ? (state.mineScope === "private_only" ? "自分専用（非共有）の費目内訳" : "自分支出の費目内訳")
+        : (state.viewMode === "shared" ? "共有支出の費目内訳" : "全体の費目内訳");
+
+      const sharedMonthItems = monthItems.filter(x => x.isShared);
+
+      return `
+        ${renderMonthHeader()}
+
+        <div class="app-shell" style="padding-top:12px; padding-left:16px; padding-right:16px;">
+          ${renderStandaloneBanner()}
+
+          ${state.viewMode === "mine" ? `
+            <div class="sub-seg">
+              <button class="sub-pill ${state.mineScope === 'all_my_paid' ? 'active' : ''}" data-mine-scope="all_my_paid">
+                💳 自分の支払すべて（個人＋共有自己負担）
+              </button>
+              <button class="sub-pill ${state.mineScope === 'private_only' ? 'active' : ''}" data-mine-scope="private_only">
+                🔒 非共有（自分専用）のみ
+              </button>
+            </div>
+          ` : ""}
+
+          <div class="${heroClass}" style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; opacity:0.84; font-size:12px; font-weight:600;">
+              <span>${esc(heroTitle)}${state.categoryFilter ? `・${esc(state.categoryFilter)}` : ""}</span>
+              <span>${filtered.length}件の記録</span>
+            </div>
+            <div style="font-size:34px; font-weight:800; letter-spacing:-0.8px; margin:6px 0 14px;">
+              ¥${totalPaid.toLocaleString()}
+            </div>
+            ${state.viewMode === "mine" && state.mineScope === "all_my_paid" ? `
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding-top:12px; border-top:0.5px solid rgba(255,255,255,0.18); font-size:12px;">
+                <div>
+                  <div style="opacity:0.74;">🔒 個人用(非共有)</div>
+                  <div style="font-weight:700; font-size:14px; margin-top:2px;">¥${myPrivatePaid.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div style="opacity:0.74;">👥 共有の自己支払</div>
+                  <div style="font-weight:700; font-size:14px; color:#7CC4FA; margin-top:2px;">¥${mySharedPaid.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div style="opacity:0.74;">クーポン/PT得</div>
+                  <div style="font-weight:700; font-size:14px; color:#30D158; margin-top:2px;">-¥${totalDiscount.toLocaleString()}</div>
+                </div>
+              </div>
+            ` : `
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding-top:12px; border-top:0.5px solid rgba(255,255,255,0.16); font-size:12px;">
+                <div>
+                  <div style="opacity:0.72;">値引き前総額</div>
+                  <div style="font-weight:700; font-size:14px; margin-top:2px;">¥${totalGross.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div style="opacity:0.72;">クーポン/PT得</div>
+                  <div style="font-weight:700; font-size:14px; color:#30D158; margin-top:2px;">-¥${totalDiscount.toLocaleString()}</div>
+                </div>
+                <div>
+                  <div style="opacity:0.72;">うち経費計上</div>
+                  <div style="font-weight:700; font-size:14px; color:#64D2FF; margin-top:2px;">¥${totalBiz.toLocaleString()}</div>
+                </div>
+              </div>
+            `}
+          </div>
+
+          ${state.viewMode === "shared" ? renderSharedBurdenCard(sharedMonthItems, true) : ""}
+
+          ${renderHomeCategoryCard(preCatFiltered, catTitle)}
+
+          <input id="search-box" class="field-input" style="margin-bottom:8px; background:var(--card);" placeholder="🔍 店名・品目・メモ・支払者で検索" value="${esc(state.searchQuery)}" />
+
+          <div class="filter-bar">
+            ${state.viewMode !== "mine" ? `
+              <button class="filter-chip ${state.payerFilter === 'all' && !state.onlyBusiness ? 'active' : ''}" data-payer-chip="all">すべての支払者</button>
+              <button class="filter-chip ${state.payerFilter === 'me' ? 'active' : ''}" data-payer-chip="me" style="${state.payerFilter === 'me' ? `background:${myTheme.hex};border-color:${myTheme.hex};color:#FFF;` : ''}">
+                ● 自分支払
+              </button>
+              <button class="filter-chip ${state.payerFilter === 'partner' ? 'active' : ''}" data-payer-chip="partner" style="${state.payerFilter === 'partner' ? `background:${ptTheme.hex};border-color:${ptTheme.hex};color:#FFF;` : ''}">
+                ● ${esc(ptName)}支払
+              </button>
+            ` : ""}
+            <button class="filter-chip ${state.onlyBusiness ? 'active' : ''}" id="chip-toggle-biz">💼 経費のみ</button>
+          </div>
+
+          ${Object.keys(groups).length === 0 ? `
+            <div class="card" style="text-align:center; padding:36px 18px; margin-top:10px; color:var(--subtext);">
+              <div style="font-size:32px; margin-bottom:8px;">🧾</div>
+              <div style="font-weight:600; font-size:15px;">該当する記録はありません</div>
+              <div style="font-size:13px; margin-top:4px;">下の「＋ 記録」からレシート解析または手入力で追加できます</div>
+            </div>
+          ` : Object.entries(groups).map(([dateStr, items]) => `
+            <div style="margin-top:14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--subtext); padding:0 4px 6px;">${esc(dateStr)}</div>
+              <div class="card" style="padding:4px 12px;">
+                ${items.map(item => {
+                  const gross = Number(item.paidAmount || 0) + Number(item.discountAmount || 0);
+                  const mapUrl = item.store ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.store)}` : "";
+                  const who = resolvePayerWho(item);
+                  const pTheme = getPayerTheme(who);
+                  const payerLabel = getDisplayPayerLabel(item, who);
+                  const catColor = CAT_COLORS[item.category] || "#8E8E93";
+
+                  return `
+                    <div class="ios-row expense-row" data-id="${esc(item.id)}" style="cursor:pointer; align-items:stretch; gap:10px; padding:12px 2px;">
+                      <div style="width:4.5px; border-radius:999px; background:${pTheme.hex}; flex-shrink:0;"></div>
+                      <div style="width:38px; height:38px; border-radius:11px; background:${catColor}1F; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; margin-top:2px;">
+                        ${CAT_ICONS[item.category] || "📦"}
+                      </div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                          <span style="font-weight:700; font-size:15px;">${esc(item.store || item.category)}</span>
+                          ${mapUrl ? `<a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="map-link" onclick="event.stopPropagation();">📍Map</a>` : ""}
+                        </div>
+                        ${item.details ? `<div style="font-size:13px; color:var(--subtext); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(item.details)}</div>` : ""}
+                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:6px;">
+                          <span class="payer-pill" style="background:${pTheme.soft}; color:${pTheme.hex}; border:1px solid ${pTheme.border};">
+                            <span class="payer-dot" style="background:${pTheme.hex};"></span>${esc(payerLabel)}
+                          </span>
+                          <span class="pill" style="background:var(--card-secondary); color:var(--subtext);">${esc(item.category)}</span>
+                          ${item.isBusinessExpense ? `<span class="pill" style="background:var(--accent-soft); color:var(--accent);">💼 経費</span>` : ""}
+                          ${item.isShared
+                            ? `<span class="pill" style="background:var(--green-soft); color:var(--green);">👥 共有</span>`
+                            : `<span class="pill" style="background:var(--card-secondary); color:var(--subtext);">🔒 非共有</span>`}
+                        </div>
+                        ${item.memo ? `<div style="font-size:12px; color:var(--subtext); background:var(--card-secondary); padding:6px 9px; border-radius:8px; margin-top:6px;">📝 ${esc(item.memo)}</div>` : ""}
+                      </div>
+                      <div style="text-align:right; flex-shrink:0; display:flex; flex-direction:column; justify-content:flex-start;">
+                        <div style="font-weight:800; font-size:16px; color:${pTheme.hex};">¥${Number(item.paidAmount || 0).toLocaleString()}</div>
+                        ${Number(item.discountAmount || 0) > 0 ? `
+                          <div style="font-size:11px; color:var(--green); font-weight:600;">お得 -¥${Number(item.discountAmount).toLocaleString()}</div>
+                          <div style="font-size:11px; color:var(--subtext);">総額 ¥${gross.toLocaleString()}</div>
+                        ` : ""}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // 専用「📊 分析」タブ：「共有の2人負担」＋「自分支出のみの費目内訳」＋「共有状態の費目内訳」を一画面で可視化
+    function renderAnalyticsTab() {
+      const monthItems = getMonthExpenses();
+      const mineItems = getMineItemsFromList(monthItems);
+      const sharedItems = monthItems.filter(x => x.isShared);
+
+      const mineBd = computeCategoryBreakdown(mineItems, false);
+      const sharedBd = computeCategoryBreakdown(sharedItems, true);
+
+      const myTheme = getPayerTheme("me");
+      const ptTheme = getPayerTheme("partner");
+      const ptName = getPartnerDisplayName();
+
+      const renderFullCatSection = (title, subtitle, bd, showSplit) => `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="margin-bottom:12px;">
+            <div style="font-size:15px; font-weight:800;">${esc(title)}</div>
+            <div style="font-size:12px; color:var(--subtext); margin-top:2px;">${esc(subtitle)}</div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:14px;">
+            ${renderSvgDonut(bd, "合計")}
+            <div style="flex:1; min-width:0;">
+              ${bd.rows.length === 0 ? `
+                <div style="font-size:13px; color:var(--subtext);">この条件の支出記録はまだありません</div>
+              ` : bd.rows.slice(0, 4).map(r => `
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-bottom:6px;">
+                  <span style="display:inline-flex; align-items:center; gap:6px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    <span style="width:8px; height:8px; border-radius:50%; background:${r.color}; flex-shrink:0;"></span>
+                    ${r.icon} ${esc(r.category)}
+                  </span>
+                  <span style="font-weight:800;">${r.pct.toFixed(0)}%</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          ${bd.rows.length > 0 ? `
+            <div style="border-top:0.5px solid var(--border); padding-top:8px;">
+              ${bd.rows.map(r => `
+                <div class="cat-row" data-jump-cat="${esc(r.category)}" data-jump-mode="${showSplit ? 'shared' : 'mine'}" style="padding:9px 4px; border-bottom:0.5px solid var(--border); border-radius:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; font-size:13.5px;">
+                    <div style="display:flex; align-items:center; gap:7px; font-weight:700;">
+                      <span style="width:9px; height:9px; border-radius:50%; background:${r.color};"></span>
+                      <span>${r.icon} ${esc(r.category)}</span>
+                      <span style="font-size:11.5px; color:var(--subtext); font-weight:600;">${r.count}件</span>
+                    </div>
+                    <div style="text-align:right;">
+                      <span style="font-weight:800;">¥${r.amount.toLocaleString()}</span>
+                      <span style="font-size:12px; color:var(--subtext); font-weight:700; margin-left:6px;">${r.pct.toFixed(1)}%</span>
+                    </div>
+                  </div>
+                  <div style="height:6px; background:var(--card-secondary); border-radius:999px; overflow:hidden; margin-top:6px;">
+                    <div style="width:${r.pct}%; height:100%; background:${r.color}; border-radius:999px;"></div>
+                  </div>
+                  ${showSplit ? `
+                    <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-top:5px;">
+                      <span style="color:${myTheme.hex}; font-weight:700;">● 自分: ¥${r.meAmount.toLocaleString()}</span>
+                      <span style="color:${ptTheme.hex}; font-weight:700;">● ${esc(ptName)}: ¥${r.partnerAmount.toLocaleString()}</span>
+                    </div>
+                  ` : ""}
+                </div>
+              `).join("")}
+              <div style="font-size:11.5px; color:var(--subtext); text-align:center; padding-top:8px;">
+                ※費目をタップすると家計簿タブの該当明細一覧を開きます
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      return `
+        ${renderMonthHeader()}
+
+        <div class="app-shell" style="padding:14px 16px;">
+          ${renderSharedBurdenCard(sharedItems, false)}
+
+          <div class="sub-seg">
+            <button class="sub-pill ${state.mineScope === 'all_my_paid' ? 'active' : ''}" data-mine-scope="all_my_paid">
+              👤 自分集計: 自分の支払すべて
+            </button>
+            <button class="sub-pill ${state.mineScope === 'private_only' ? 'active' : ''}" data-mine-scope="private_only">
+              🔒 自分集計: 非共有のみ
+            </button>
+          </div>
+
+          ${renderFullCatSection(
+            "👤 自分支出のみの費目別内訳",
+            state.mineScope === "private_only"
+              ? "パートナー非公開（🔒非共有）の自分専用支出における費目バランス"
+              : "自分が支払った支出（個人用＋共有の自己負担分）における費目バランス",
+            mineBd,
+            false
+          )}
+
+          ${renderFullCatSection(
+            "👥 共有状態の費目別内訳",
+            "2人で共有している全支出の費目バランスと費目ごとの負担額",
+            sharedBd,
+            true
+          )}
+        </div>
+      `;
+    }
+
+    function renderSettingsTab() {
+      const partnerEmail = state.myLink?.partnerEmail || "";
+      const partnerNick = state.myLink?.partnerNickname || "";
+      const partnerRole = state.myLink?.partnerRole || "viewer";
+      const shareKeyChecked = Boolean(state.myLink?.sharedGeminiKey);
+      const inviteCode = "FOLIO1:" + btoa(JSON.stringify(state.firebaseConfig));
+
+      return `
+        <div class="glass-header">
+          <div style="max-width:484px; margin:0 auto;">
+            <div style="font-size:22px; font-weight:800;">共有・設定</div>
+          </div>
+        </div>
+
+        <div class="app-shell" style="padding:16px;">
+          <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:12px; font-weight:700; color:var(--subtext); margin-bottom:8px;">ログイン中のGoogleアカウント</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="font-weight:700; font-size:16px;">${esc(state.user?.displayName || "Googleユーザー")}</div>
+                <div style="font-size:13px; color:var(--subtext);">${esc(state.user?.email || "")}</div>
+              </div>
+              <button id="btn-logout" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;">ログアウト</button>
+            </div>
+          </div>
+
+          ${state.incomingLinks.length > 0 ? `
+            <div class="card" style="margin-bottom:14px; border-color:var(--green); background:var(--green-soft);">
+              <div style="font-size:13px; font-weight:700;">
+                🔗 ${esc(state.incomingLinks[0].ownerEmail)} さんから共有招待を受けています
+                （あなたの権限: ${state.incomingLinks[0].partnerRole === "editor" ? "編集も可能" : "閲覧のみ"}）
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:15px; font-weight:700; margin-bottom:12px;">🎨 支払者の色分け・表示名設定</div>
+
+            <div class="field-group">
+              <label class="field-label">自分のテーマカラー（各明細とグラフの色）</label>
+              <div class="color-swatch-row">
+                ${Object.entries(PAYER_PALETTE).map(([k, v]) => `
+                  <button type="button" class="color-swatch ${state.myColorKey === k ? 'selected' : ''}" data-my-color="${esc(k)}" style="background:${v.hex};" title="${esc(v.label)}"></button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">パートナーのテーマカラー</label>
+              <div class="color-swatch-row">
+                ${Object.entries(PAYER_PALETTE).map(([k, v]) => `
+                  <button type="button" class="color-swatch ${state.partnerColorKey === k ? 'selected' : ''}" data-pt-color="${esc(k)}" style="background:${v.hex};" title="${esc(v.label)}"></button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:4px;">
+              <label class="field-label">パートナーの表示名（任意・未入力なら自動取得）</label>
+              <input id="s-partner-nick" type="text" class="field-input" placeholder="例: 妻 / 夫 / 名前など" value="${esc(partnerNick)}" />
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:15px; font-weight:700; margin-bottom:12px;">👥 パートナー共有・権限設定（2人共有）</div>
+
+            <div class="field-group">
+              <label class="field-label">共有相手のGmailアドレス</label>
+              <input id="s-partner-email" type="email" class="field-input" placeholder="partner@gmail.com" value="${esc(partnerEmail)}" />
+              <div style="font-size:12px; color:var(--subtext); margin-top:4px;">
+                ※ここで指定したGmailアカウントのみ、「共有ON」にした項目へアクセスできます。
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">相手への権限設定</label>
+              <select id="s-partner-role" class="field-input">
+                <option value="viewer" ${partnerRole === "viewer" ? "selected" : ""}>閲覧のみ（安全・書き換え不可）</option>
+                <option value="editor" ${partnerRole === "editor" ? "selected" : ""}>編集も可能（相手も修正・削除可）</option>
+              </select>
+            </div>
+
+            <div style="border-top:0.5px solid var(--border); margin:16px 0; padding-top:14px;">
+              <div style="font-size:15px; font-weight:700; margin-bottom:10px;">✨ AIレシート・PDF解析設定（Google自動切替対応）</div>
+              <div class="field-group">
+                <label class="field-label">Gemini APIキー（Google AI Studio）</label>
+                <input id="s-gemini-key" type="password" class="field-input" placeholder="AIza..." value="${esc(state.localGeminiKey)}" />
+                <div style="font-size:12px; color:var(--subtext); margin-top:4px;">
+                  ※混雑時はGoogle内の軽量モデル（Flash-Lite等）へ自動で切り替えて解析します。
+                </div>
+              </div>
+              <div class="ios-row" style="padding:6px 0 12px;">
+                <div>
+                  <div style="font-size:14px; font-weight:600;">パートナーにもAI解析を許可</div>
+                  <div style="font-size:12px; color:var(--subtext);">相手側のAPIキー取得を省略できます</div>
+                </div>
+                <label class="switch">
+                  <input id="s-share-key" type="checkbox" ${shareKeyChecked ? "checked" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <button id="btn-save-settings" class="btn btn-primary">設定を保存する</button>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <div style="font-size:14px; font-weight:700; margin-bottom:6px;">📨 パートナー招待用コード</div>
+            <div style="font-size:12px; color:var(--subtext); margin-bottom:10px; line-height:1.5;">
+              相手のiPhoneでアプリを開き、「招待コードで参加」にこのコードを貼るだけで同じ環境に繋がります。
+            </div>
+            <input id="invite-code-box" readonly class="field-input" style="font-size:12px; margin-bottom:10px;" value="${esc(inviteCode)}" />
+            <button id="btn-copy-invite" class="btn btn-secondary" style="width:100%;">招待コードをコピー</button>
+          </div>
+
+          <div style="text-align:center; margin-top:20px;">
+            <button id="btn-clear-cfg" style="background:none; border:none; color:var(--red); font-size:13px; cursor:pointer;">
+              このiPhoneのFirebase接続設定をリセット
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModalHtml() {
+      if (!state.modalOpen || !state.editingExpense) return "";
+      const ed = state.editingExpense;
+      const editable = canEditExpense(ed);
+      const dis = editable ? "" : "disabled";
+      const totalBeforeDiscount = Number(ed.paidAmount || 0) + Number(ed.discountAmount || 0);
+      const mapUrl = ed.store ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ed.store)}` : "";
+
+      const myTheme = getPayerTheme("me");
+      const ptTheme = getPayerTheme("partner");
+      const ptName = getPartnerDisplayName();
+      const choice = ed.payerChoice || "me";
+
+      return `
+        <div class="modal-backdrop" id="modal-bg">
+          <div class="modal-sheet" onclick="event.stopPropagation();">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <button id="btn-close-modal" style="background:none; border:none; color:var(--accent); font-weight:600; padding:4px;">閉じる</button>
+              <div style="font-weight:700; font-size:16px;">
+                ${ed.id ? (editable ? "支出の編集" : "支出の詳細（閲覧のみ）") : "新規記録"}
+              </div>
+              <div style="width:48px;"></div>
+            </div>
+
+            ${editable ? `
+              <div style="margin-bottom:14px;">
+                <div class="field-label">AI自動解析（混雑自動回避・解析後に元画像は即時破棄）</div>
+                <div class="scan-grid">
+                  <label class="scan-btn">
+                    <span style="font-size:22px;">📷</span>
+                    <span>カメラ撮影</span>
+                    <input id="file-camera" type="file" accept="image/*" capture="environment" style="display:none;" ${state.aiScanning ? "disabled" : ""} />
+                  </label>
+                  <label class="scan-btn">
+                    <span style="font-size:22px;">🖼️</span>
+                    <span>写真・スクショ</span>
+                    <input id="file-photo" type="file" accept="image/*" style="display:none;" ${state.aiScanning ? "disabled" : ""} />
+                  </label>
+                  <label class="scan-btn">
+                    <span style="font-size:22px;">📄</span>
+                    <span>PDF・書類</span>
+                    <input id="file-pdf" type="file" accept="application/pdf,image/*" style="display:none;" ${state.aiScanning ? "disabled" : ""} />
+                  </label>
+                </div>
+                ${state.aiScanNotice ? `
+                  <div style="font-size:12px; font-weight:600; padding:8px 12px; border-radius:10px; background:var(--accent-soft); color:var(--accent);">
+                    ${esc(state.aiScanNotice)}
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field-group">
+                <label class="field-label">日付</label>
+                <input id="f-date" type="date" class="field-input" value="${esc(ed.date)}" ${dis} />
+              </div>
+              <div class="field-group">
+                <label class="field-label">費目</label>
+                <select id="f-cat" class="field-input" ${dis}>
+                  ${CATEGORIES.map(c => `<option value="${esc(c)}" ${ed.category === c ? "selected" : ""}>${CAT_ICONS[c]} ${esc(c)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label class="field-label" style="margin:0;">場所・店舗名（Google Map自動リンク）</label>
+                ${mapUrl ? `<a id="modal-map-link" href="${esc(mapUrl)}" target="_blank" rel="noopener" class="map-link">📍 Google Mapで開く</a>` : `<span id="modal-map-link"></span>`}
+              </div>
+              <input id="f-store" type="text" class="field-input" placeholder="例: 成城石井 恵比寿店" value="${esc(ed.store)}" ${dis} />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">詳細・品目</label>
+              <input id="f-details" type="text" class="field-input" placeholder="例: 食料品・日用品 4点" value="${esc(ed.details)}" ${dis} />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field-group">
+                <label class="field-label">実支払額（値引き後・円）</label>
+                <input id="f-paid" type="number" inputmode="numeric" class="field-input" placeholder="0" value="${esc(ed.paidAmount)}" ${dis} />
+              </div>
+              <div class="field-group">
+                <label class="field-label">クーポン/PT値引き額（円）</label>
+                <input id="f-discount" type="number" inputmode="numeric" class="field-input" placeholder="0" value="${esc(ed.discountAmount || 0)}" ${dis} />
+              </div>
+            </div>
+
+            <div style="background:var(--card-secondary); border-radius:12px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; font-size:13px;">
+              <span style="color:var(--subtext); font-weight:600;">値引き前トータル金額</span>
+              <strong id="f-gross-display">¥${totalBeforeDiscount.toLocaleString()}</strong>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">支払者（タップで色分け自動連動）</label>
+              <div class="payer-choice-grid">
+                <button type="button" class="payer-choice-btn" data-payer-pick="me" ${dis}
+                  style="${choice === 'me' ? `background:${myTheme.soft}; color:${myTheme.hex}; border-color:${myTheme.hex};` : ''}">
+                  <span class="payer-dot" style="background:${myTheme.hex};"></span>自分
+                </button>
+                <button type="button" class="payer-choice-btn" data-payer-pick="partner" ${dis}
+                  style="${choice === 'partner' ? `background:${ptTheme.soft}; color:${ptTheme.hex}; border-color:${ptTheme.hex};` : ''}">
+                  <span class="payer-dot" style="background:${ptTheme.hex};"></span>${esc(ptName)}
+                </button>
+                <button type="button" class="payer-choice-btn" data-payer-pick="other" ${dis}
+                  style="${choice === 'other' ? `background:${OTHER_PAYER_STYLE.soft}; color:${OTHER_PAYER_STYLE.hex}; border-color:${OTHER_PAYER_STYLE.hex};` : ''}">
+                  <span class="payer-dot" style="background:${OTHER_PAYER_STYLE.hex};"></span>その他
+                </button>
+              </div>
+              <input id="f-payer" type="text" class="field-input" placeholder="表示名（例: 自分 / パートナー名 / 共通財布）" value="${esc(ed.payer)}" ${dis} />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">メモ書き</label>
+              <textarea id="f-memo" rows="2" class="field-input" placeholder="自由メモ（立替メモ・決済方法・用途など）" ${dis}>${esc(ed.memo)}</textarea>
+            </div>
+
+            <div class="card" style="padding:4px 14px; margin-bottom:18px; background:var(--card-secondary);">
+              <div class="ios-row">
+                <div>
+                  <div style="font-weight:600; font-size:15px;">💼 経費としてチェック</div>
+                  <div style="font-size:12px; color:var(--subtext);">一覧と月次集計で経費として区別します</div>
+                </div>
+                <label class="switch">
+                  <input id="f-biz" type="checkbox" ${ed.isBusinessExpense ? "checked" : ""} ${dis} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="ios-row">
+                <div>
+                  <div style="font-weight:600; font-size:15px;">👥 パートナーと共有</div>
+                  <div style="font-size:12px; color:var(--subtext);">OFFにすると完全に自分専用（非公開）になります</div>
+                </div>
+                <label class="switch">
+                  <input id="f-shared" type="checkbox" ${ed.isShared ? "checked" : ""} ${dis || ed.ownerUid !== state.user.uid ? "disabled" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            ${editable ? `
+              <button id="btn-save-expense" class="btn btn-primary" style="margin-bottom:10px;">保存する</button>
+              ${ed.id ? `<button id="btn-delete-expense" class="btn btn-danger" style="width:100%;">この記録を削除</button>` : ""}
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModalOnly() {
+      const container = document.getElementById("modal-root");
+      if (container) {
+        container.innerHTML = renderModalHtml();
+        bindModalEvents();
+      }
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      if (!root) return;
+      if (!state.firebaseConfig) {
+        root.innerHTML = renderSetupScreen();
+        bindSetupEvents();
+        return;
+      }
+      if (!state.authReady) {
+        root.innerHTML = `
+          <div class="app-shell" style="padding:32px 18px;">
+            <div class="card" style="text-align:center; padding:32px 18px;">
+              <div style="font-weight:700; font-size:17px; margin-bottom:8px;">Google認証を準備中…</div>
+              <div style="font-size:13px; color:var(--subtext); margin-bottom:16px;">数秒たっても切り替わらない場合は設定をリセットできます</div>
+              <button id="btn-stuck-reset" class="btn btn-secondary" style="font-size:13px;">設定画面に戻る</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-stuck-reset")?.addEventListener("click", () => {
+          safeRemove(STORAGE_CFG_KEY);
+          state.firebaseConfig = null;
+          render();
+        });
+        return;
+      }
+      if (!state.user) {
+        root.innerHTML = renderLoginScreen();
+        bindLoginEvents();
+        return;
+      }
+
+      let mainHtml = "";
+      if (state.activeTab === "home") mainHtml = renderHomeTab();
+      else if (state.activeTab === "analytics") mainHtml = renderAnalyticsTab();
+      else mainHtml = renderSettingsTab();
+
+      root.innerHTML = `
+        ${mainHtml}
+        <div class="tab-bar">
+          <div class="tab-inner">
+            <button class="tab-item ${state.activeTab === 'home' ? 'active' : ''}" id="nav-home">
+              <span style="font-size:19px;">📒</span>
+              <span>家計簿</span>
+            </button>
+            <button class="tab-item ${state.activeTab === 'analytics' ? 'active' : ''}" id="nav-analytics">
+              <span style="font-size:19px;">📊</span>
+              <span>内訳・負担</span>
+            </button>
+            <button class="fab-record" id="btn-open-record">
+              <span style="font-size:17px;">＋</span>
+              <span>記録</span>
+            </button>
+            <button class="tab-item ${state.activeTab === 'settings' ? 'active' : ''}" id="nav-settings">
+              <span style="font-size:19px;">⚙️</span>
+              <span>共有・設定</span>
+            </button>
+          </div>
+        </div>
+        <div id="modal-root">${renderModalHtml()}</div>
+      `;
+
+      bindMainEvents();
+      bindModalEvents();
+    }
+
+    function bindSetupEvents() {
+      document.getElementById("btn-dismiss-tip")?.addEventListener("click", () => {
+        state.dismissStandaloneTip = true; render();
+      });
+      document.getElementById("tab-setup-owner")?.addEventListener("click", () => {
+        state.setupMode = "owner"; render();
+      });
+      document.getElementById("tab-setup-invite")?.addEventListener("click", () => {
+        state.setupMode = "invite"; render();
+      });
+      document.getElementById("btn-save-cfg")?.addEventListener("click", () => {
+        const val = document.getElementById("cfg-input")?.value || "";
+        try {
+          const parsed = parseFirebaseConfigInput(val);
+          safeSet(STORAGE_CFG_KEY, JSON.stringify(parsed));
+          state.firebaseConfig = parsed;
+          bootFirebase();
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    }
+
+    function bindLoginEvents() {
+      document.getElementById("btn-dismiss-tip")?.addEventListener("click", () => {
+        state.dismissStandaloneTip = true; render();
+      });
+      document.getElementById("btn-google-popup")?.addEventListener("click", () => {
+        const provider = new fb.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        fb.signInWithPopup(auth, provider).catch(err => {
+          state.authError = formatAuthError(err);
+          render();
+        });
+      });
+      document.getElementById("btn-google-redirect")?.addEventListener("click", () => {
+        const provider = new fb.GoogleAuthProvider();
+        fb.signInWithRedirect(auth, provider).catch(err => {
+          state.authError = formatAuthError(err);
+          render();
+        });
+      });
+      document.getElementById("btn-reset-cfg")?.addEventListener("click", () => {
+        safeRemove(STORAGE_CFG_KEY);
+        location.reload();
+      });
+    }
+
+    function bindMainEvents() {
+      document.getElementById("btn-dismiss-tip")?.addEventListener("click", () => {
+        state.dismissStandaloneTip = true; render();
+      });
+      document.getElementById("nav-home")?.addEventListener("click", () => {
+        state.activeTab = "home"; render();
+      });
+      document.getElementById("nav-analytics")?.addEventListener("click", () => {
+        state.activeTab = "analytics"; render();
+      });
+      document.getElementById("nav-settings")?.addEventListener("click", () => {
+        state.activeTab = "settings"; render();
+      });
+      document.getElementById("btn-open-record")?.addEventListener("click", openNewExpenseModal);
+      document.getElementById("btn-prev-month")?.addEventListener("click", () => shiftMonth(-1));
+      document.getElementById("btn-next-month")?.addEventListener("click", () => shiftMonth(1));
+
+      // トップの3モード切替（すべて / 自分のみ / 共有）
+      document.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.mode;
+          state.viewMode = m;
+          state.payerFilter = "all";
+          state.categoryFilter = "";
+          safeSet(STORAGE_VIEW_MODE_KEY, m);
+          render();
+        });
+      });
+
+      // 「自分のみ」の集計範囲ピル切替
+      document.querySelectorAll("[data-mine-scope]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mineScope = btn.dataset.mineScope;
+          state.categoryFilter = "";
+          render();
+        });
+      });
+
+      // 共有負担カードのタップ絞り込み
+      document.querySelectorAll("[data-payer-card]").forEach(box => {
+        box.addEventListener("click", () => {
+          const target = box.dataset.payerCard;
+          state.payerFilter = state.payerFilter === target ? "all" : target;
+          render();
+        });
+      });
+
+      // 支払者チップ絞り込み
+      document.querySelectorAll("[data-payer-chip]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.payerChip;
+          if (target === "all") {
+            state.payerFilter = "all";
+            state.onlyBusiness = false;
+          } else {
+            state.payerFilter = state.payerFilter === target ? "all" : target;
+          }
+          render();
+        });
+      });
+
+      document.getElementById("chip-toggle-biz")?.addEventListener("click", () => {
+        state.onlyBusiness = !state.onlyBusiness;
+        render();
+      });
+
+      // ホームの費目内訳タップ絞り込み
+      document.querySelectorAll("[data-cat-filter]").forEach(row => {
+        row.addEventListener("click", () => {
+          const c = row.dataset.catFilter;
+          state.categoryFilter = state.categoryFilter === c ? "" : c;
+          render();
+        });
+      });
+      document.getElementById("btn-clear-cat")?.addEventListener("click", () => {
+        state.categoryFilter = "";
+        render();
+      });
+      document.getElementById("btn-toggle-home-cats")?.addEventListener("click", () => {
+        state.showAllHomeCats = !state.showAllHomeCats;
+        render();
+      });
+
+      // 分析タブの費目行タップで家計簿タブの該当費目一覧へジャンプ
+      document.querySelectorAll("[data-jump-cat]").forEach(row => {
+        row.addEventListener("click", () => {
+          state.viewMode = row.dataset.jumpMode || "all";
+          safeSet(STORAGE_VIEW_MODE_KEY, state.viewMode);
+          state.categoryFilter = row.dataset.jumpCat || "";
+          state.payerFilter = "all";
+          state.activeTab = "home";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          render();
+        });
+      });
+
+      document.getElementById("search-box")?.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const box = document.getElementById("search-box");
+        if (box) { box.focus(); box.setSelectionRange(pos, pos); }
+      });
+
+      document.querySelectorAll(".expense-row").forEach(row => {
+        row.addEventListener("click", () => openEditExpenseModal(row.dataset.id));
+      });
+
+      // 設定タブのカラースウォッチ選択
+      document.querySelectorAll("[data-my-color]").forEach(sw => {
+        sw.addEventListener("click", () => {
+          const nick = document.getElementById("s-partner-nick")?.value;
+          const pEmail = document.getElementById("s-partner-email")?.value;
+          const gKey = document.getElementById("s-gemini-key")?.value;
+          state.myColorKey = sw.dataset.myColor;
+          safeSet(STORAGE_MY_COLOR_KEY, state.myColorKey);
+          render();
+          if (nick !== undefined && document.getElementById("s-partner-nick")) document.getElementById("s-partner-nick").value = nick;
+          if (pEmail !== undefined && document.getElementById("s-partner-email")) document.getElementById("s-partner-email").value = pEmail;
+          if (gKey !== undefined && document.getElementById("s-gemini-key")) document.getElementById("s-gemini-key").value = gKey;
+        });
+      });
+      document.querySelectorAll("[data-pt-color]").forEach(sw => {
+        sw.addEventListener("click", () => {
+          const nick = document.getElementById("s-partner-nick")?.value;
+          const pEmail = document.getElementById("s-partner-email")?.value;
+          const gKey = document.getElementById("s-gemini-key")?.value;
+          state.partnerColorKey = sw.dataset.ptColor;
+          safeSet(STORAGE_PARTNER_COLOR_KEY, state.partnerColorKey);
+          render();
+          if (nick !== undefined && document.getElementById("s-partner-nick")) document.getElementById("s-partner-nick").value = nick;
+          if (pEmail !== undefined && document.getElementById("s-partner-email")) document.getElementById("s-partner-email").value = pEmail;
+          if (gKey !== undefined && document.getElementById("s-gemini-key")) document.getElementById("s-gemini-key").value = gKey;
+        });
+      });
+
+      document.getElementById("btn-logout")?.addEventListener("click", () => fb.signOut(auth));
+      document.getElementById("btn-save-settings")?.addEventListener("click", savePartnerAndApiSettings);
+      document.getElementById("btn-copy-invite")?.addEventListener("click", async () => {
+        const val = document.getElementById("invite-code-box")?.value || "";
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast("招待コードをコピーしました");
+        } catch {
+          document.getElementById("invite-code-box")?.select();
+          showToast("選択されたコードをコピーしてください");
+        }
+      });
+      document.getElementById("btn-clear-cfg")?.addEventListener("click", () => {
+        if (!confirm("Firebase接続設定をこのiPhoneから消去しますか？（クラウド上のデータは消えません）")) return;
+        safeRemove(STORAGE_CFG_KEY);
+        location.reload();
+      });
+    }
+
+    function bindModalEvents() {
+      if (!state.modalOpen) return;
+      document.getElementById("modal-bg")?.addEventListener("click", () => {
+        state.modalOpen = false; render();
+      });
+      document.getElementById("btn-close-modal")?.addEventListener("click", () => {
+        state.modalOpen = false; render();
+      });
+      document.getElementById("btn-save-expense")?.addEventListener("click", saveExpense);
+      document.getElementById("btn-delete-expense")?.addEventListener("click", removeExpense);
+
+      // モーダル内の支払者ワンタップ切替
+      document.querySelectorAll("[data-payer-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          syncModalInputsToEditingState();
+          const pick = btn.dataset.payerPick;
+          const ed = state.editingExpense;
+          if (!ed) return;
+          ed.payerChoice = pick;
+          if (pick === "me") {
+            ed.payer = getMyDisplayName();
+          } else if (pick === "partner") {
+            ed.payer = getPartnerDisplayName();
+          } else if (ed.payer === getMyDisplayName() || ed.payer === getPartnerDisplayName()) {
+            ed.payer = "";
+          }
+          renderModalOnly();
+        });
+      });
+
+      const updateGross = () => {
+        const p = Number(document.getElementById("f-paid")?.value || 0);
+        const d = Number(document.getElementById("f-discount")?.value || 0);
+        const el = document.getElementById("f-gross-display");
+        if (el) el.textContent = `¥${(p + d).toLocaleString()}`;
+      };
+      document.getElementById("f-paid")?.addEventListener("input", updateGross);
+      document.getElementById("f-discount")?.addEventListener("input", updateGross);
+
+      document.getElementById("f-store")?.addEventListener("input", (e) => {
+        const v = e.target.value.trim();
+        const wrap = document.getElementById("modal-map-link");
+        if (!wrap) return;
+        if (v) {
+          wrap.outerHTML = `<a id="modal-map-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}" target="_blank" rel="noopener" class="map-link">📍 Google Mapで開く</a>`;
+        } else {
+          wrap.outerHTML = `<span id="modal-map-link"></span>`;
+        }
+      });
+
+      ["file-camera", "file-photo", "file-pdf"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", (e) => {
+          const f = e.target.files?.[0];
+          if (f) analyzeFileWithGemini(f);
+          e.target.value = "";
+        });
+      });
+    }
+
+    bootFirebase();
+  </script>
+</body>
+</html>
